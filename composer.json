@@ -1,0 +1,9 @@
+{
+  "name": "biocraft/studio",
+  "description": "BioCraft Studio - Online Bio-data Creation, Customization, and Management System (24CSL54)",
+  "type": "project",
+  "require": {
+    "php": ">=8.0",
+    "dompdf/dompdf": "^2.0 || ^3.0"
+  }
+}

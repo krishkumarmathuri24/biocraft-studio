@@ -1,0 +1,7 @@
+UPLOADS DIRECTORY SECURITY NOTE
+===============================
+1. Only validated image files (.jpg, .jpeg, .png, .webp) <= 2MB are saved here by save_biodata.php.
+2. Files are renamed using uniqid() + user_id to prevent path traversal and filename collisions.
+3. Server-side validation checks both MIME type via finfo_file() and image validity via getimagesize().
+4. uploads/.htaccess disables script execution and directory listing on Apache/XAMPP.
+5. Relative paths (e.g., uploads/6761abc123_1.jpg) are stored in MySQL; never store raw binaries in the DB.

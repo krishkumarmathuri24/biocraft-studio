@@ -1,0 +1,353 @@
+/* ==========================================================================
+   BioCraft Studio - Bio-data Canvas Templates & Print Stylesheet
+   Templates: Classic Formal | Modern Two-Column | Minimalist Print
+   Heading Styles: underline | accent-bar | uppercase-bold | minimal
+   ========================================================================== */
+
+.biodata-sheet {
+  --bio-font: Inter, Arial, sans-serif;
+  --bio-size: 13px;
+  --bio-color: #1e293b;
+  --bio-bg: #ffffff;
+  --bio-align: left;
+  --bio-accent: #4f46e5;
+
+  width: 100%;
+  max-width: 794px;
+  min-height: 1080px;
+  background-color: var(--bio-bg);
+  color: var(--bio-color);
+  font-family: var(--bio-font);
+  font-size: var(--bio-size);
+  text-align: var(--bio-align);
+  line-height: 1.55;
+  padding: 40px 44px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14);
+  border-radius: 4px;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+.biodata-sheet h1,
+.biodata-sheet h2,
+.biodata-sheet h3,
+.biodata-sheet p,
+.biodata-sheet ul {
+  margin-top: 0;
+}
+
+/* Header & Photo */
+.bio-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+  margin-bottom: 22px;
+}
+
+.bio-name {
+  font-size: 1.85em;
+  font-weight: 800;
+  line-height: 1.15;
+  margin-bottom: 6px;
+  letter-spacing: -0.02em;
+}
+
+.bio-contact-line {
+  font-size: 0.92em;
+  opacity: 0.88;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.bio-photo {
+  width: 108px;
+  height: 124px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 2px solid rgba(100, 116, 139, 0.35);
+  flex-shrink: 0;
+}
+
+.bio-photo-placeholder {
+  width: 108px;
+  height: 124px;
+  border-radius: 6px;
+  border: 1px dashed rgba(100, 116, 139, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78em;
+  opacity: 0.55;
+  flex-shrink: 0;
+}
+
+/* Sections & Heading Styles */
+.bio-section {
+  margin-bottom: 20px;
+}
+
+.bio-section-title {
+  font-size: 1.08em;
+  font-weight: 700;
+  margin-bottom: 10px;
+  padding-bottom: 4px;
+  color: inherit;
+}
+
+.heading-underline .bio-section-title {
+  border-bottom: 2px solid currentColor;
+  padding-bottom: 5px;
+}
+
+.heading-accent-bar .bio-section-title {
+  border-left: 4px solid var(--bio-accent);
+  padding: 3px 0 3px 10px;
+  background: rgba(99, 102, 241, 0.08);
+}
+
+.heading-uppercase-bold .bio-section-title {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 800;
+  border-bottom: 1px solid rgba(100, 116, 139, 0.35);
+}
+
+.heading-minimal .bio-section-title {
+  font-weight: 700;
+  opacity: 0.85;
+  border-bottom: none;
+  margin-bottom: 6px;
+}
+
+/* Personal Details Grid */
+.bio-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 20px;
+}
+
+.bio-meta-item strong {
+  font-weight: 600;
+}
+
+/* Education & Projects Items */
+.bio-item {
+  margin-bottom: 12px;
+}
+
+.bio-item:last-child {
+  margin-bottom: 0;
+}
+
+.bio-item-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bio-item-title {
+  font-weight: 700;
+  font-size: 1.02em;
+}
+
+.bio-item-sub {
+  font-size: 0.92em;
+  opacity: 0.85;
+}
+
+.bio-item-badge {
+  font-size: 0.88em;
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+.bio-skills-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.bio-skill-chip {
+  padding: 3px 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(100, 116, 139, 0.35);
+  font-size: 0.9em;
+}
+
+.bio-bullets {
+  padding-left: 18px;
+  margin: 0;
+}
+
+.bio-bullets li {
+  margin-bottom: 4px;
+}
+
+/* ==========================================================================
+   TEMPLATE 1: Classic Formal
+   ========================================================================== */
+.template-classic .bio-header {
+  border-bottom: 2px solid currentColor;
+  padding-bottom: 16px;
+}
+
+/* ==========================================================================
+   TEMPLATE 2: Modern Two-Column
+   ========================================================================== */
+.template-modern {
+  padding: 0;
+  display: grid;
+  grid-template-columns: 33% 67%;
+}
+
+.template-modern .bio-sidebar {
+  background: rgba(15, 23, 42, 0.06);
+  border-right: 1px solid rgba(100, 116, 139, 0.22);
+  padding: 34px 22px;
+}
+
+.template-modern .bio-main {
+  padding: 34px 30px;
+}
+
+.template-modern .bio-sidebar-photo {
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.template-modern .bio-photo,
+.template-modern .bio-photo-placeholder {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  margin: 0 auto;
+}
+
+.template-modern .bio-name {
+  font-size: 1.75em;
+  margin-bottom: 16px;
+}
+
+.template-modern .bio-sidebar-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 0.92em;
+}
+
+.template-modern .bio-sidebar-list li {
+  margin-bottom: 7px;
+}
+
+/* ==========================================================================
+   TEMPLATE 3: Minimalist Print
+   ========================================================================== */
+.template-minimal {
+  padding: 46px 50px;
+}
+
+.template-minimal .bio-header {
+  align-items: center;
+  margin-bottom: 26px;
+}
+
+.template-minimal .bio-photo,
+.template-minimal .bio-photo-placeholder {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+}
+
+.template-minimal .bio-name {
+  font-size: 1.9em;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.template-minimal .bio-section {
+  border-top: 1px solid rgba(100, 116, 139, 0.2);
+  padding-top: 14px;
+  margin-bottom: 16px;
+}
+
+/* ==========================================================================
+   Print View Chrome & Media Print Rules
+   ========================================================================== */
+.preview-page-shell {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px 20px 60px;
+}
+
+.preview-action-bar {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 14px 20px;
+  margin-bottom: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+}
+
+.preview-sheet-center {
+  display: flex;
+  justify-content: center;
+}
+
+@media (max-width: 720px) {
+  .biodata-sheet {
+    padding: 24px 20px;
+  }
+  .template-modern {
+    grid-template-columns: 1fr;
+  }
+  .template-modern .bio-sidebar {
+    border-right: none;
+    border-bottom: 1px solid rgba(100, 116, 139, 0.22);
+  }
+  .bio-meta-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .no-print,
+  .app-navbar,
+  .preview-action-bar {
+    display: none !important;
+  }
+
+  .preview-page-shell {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .biodata-sheet {
+    max-width: 100% !important;
+    min-height: auto !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
