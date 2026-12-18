@@ -276,6 +276,181 @@ if (!function_exists('calculate_biodata_completeness')) {
     }
 }
 
+if (!function_exists('analyze_biodata_quality')) {
+    /**
+     * Evaluates overall bio-data quality, depth, and readiness.
+     * Returns score (0-100), verdict label, badge tier, summary, strengths, and recommendations.
+     */
+    function analyze_biodata_quality(array $biodata): array
+    {
+        $score = 0;
+        $strengths = [];
+        $recommendations = [];
+
+        $fullName   = trim((string) ($biodata['full_name'] ?? ''));
+        $phoneDigits = preg_replace('/\D+/', '', (string) ($biodata['phone'] ?? '')) ?? '';
+        $email      = trim((string) ($biodata['contact_email'] ?? ''));
+        $dob        = trim((string) ($biodata['dob'] ?? ''));
+        $gender     = trim((string) ($biodata['gender'] ?? ''));
+        $address    = trim((string) ($biodata['address'] ?? ''));
+        $languages  = trim((string) ($biodata['languages_known'] ?? ''));
+        $portfolio  = trim((string) ($biodata['portfolio_url'] ?? ''));
+        $objective  = trim((string) ($biodata['objective'] ?? ''));
+        $photoPath  = trim((string) ($biodata['photo_path'] ?? ''));
+        $skillsRaw  = trim((string) ($biodata['skills'] ?? ''));
+        $hobbies    = trim((string) ($biodata['hobbies'] ?? ''));
+        $otherInfo  = trim((string) ($biodata['other_info'] ?? ''));
+        $achRaw     = trim((string) ($biodata['achievements'] ?? ''));
+
+        // 1. Contact & Personal Essentials (22 pts)
+        if ($fullName !== '' && mb_strlen($fullName) >= 2) {
+            $score += 6;
+        } else {
+            $recommendations[] = 'Add your full name in Personal Details.';
+        }
+
+        if (preg_match('/^\d{10}$/', $phoneDigits) === 1 && filter_var($email, FILTER_VALIDATE_EMAIL) !== false) {
+            $score += 10;
+            $strengths[] = 'Valid phone number and contact email provided.';
+        } else {
+            $recommendations[] = 'Provide a valid 10-digit phone number and email address.';
+        }
+
+        if ($dob !== '' && $gender !== '' && $address !== '') {
+            $score += 6;
+            $strengths[] = 'Complete personal particulars (DOB, Gender, Address).';
+        } else {
+            $recommendations[] = 'Fill in Date of Birth, Gender, and Address for formal completeness.';
+        }
+
+        // 2. Career Objective Quality (14 pts)
+        $objLen = mb_strlen($objective);
+        if ($objLen >= 60) {
+            $score += 14;
+            $strengths[] = 'Clear, well-detailed Career Objective.';
+        } elseif ($objLen > 0) {
+            $score += 7;
+            $recommendations[] = 'Expand your Career Objective to at least 60+ characters (1-2 strong sentences).';
+        } else {
+            $recommendations[] = 'Write a Career Objective summarizing your goals and key strengths.';
+        }
+
+        // 3. Education Depth (18 pts)
+        $validEdu = 0;
+        $hasEduScores = true;
+        foreach (($biodata['education'] ?? []) as $edu) {
+            $deg  = trim((string) ($edu['degree'] ?? ''));
+            $inst = trim((string) ($edu['institution'] ?? ''));
+            $scr  = trim((string) ($edu['score'] ?? ''));
+            if ($deg !== '' && $inst !== '') {
+                $validEdu++;
+                if ($scr === '') {
+                    $hasEduScores = false;
+                }
+            }
+        }
+        if ($validEdu >= 2 && $hasEduScores) {
+            $score += 18;
+            $strengths[] = "Strong academic history ($validEdu qualifications with scores).";
+        } elseif ($validEdu >= 1) {
+            $score += 12;
+            if (!$hasEduScores) {
+                $recommendations[] = 'Include percentage or CGPA scores for all listed educational qualifications.';
+            } else {
+                $recommendations[] = 'Consider adding earlier qualifications (e.g., 12th / Diploma / 10th) for academic completeness.';
+            }
+        } else {
+            $recommendations[] = 'Add at least one educational qualification (Degree, Institution, Year, Score).';
+        }
+
+        // 4. Technical Skills Breadth (14 pts)
+        $skillsArr = array_values(array_filter(array_map('trim', explode(',', $skillsRaw)), fn($s) => $s !== ''));
+        $skillCount = count($skillsArr);
+        if ($skillCount >= 4) {
+            $score += 14;
+            $strengths[] = "Strong technical skill set ($skillCount skills listed).";
+        } elseif ($skillCount >= 1) {
+            $score += 7;
+            $recommendations[] = "Only $skillCount technical skill(s) listed — add at least 4 relevant skills.";
+        } else {
+            $recommendations[] = 'Add comma-separated Technical Skills (e.g., PHP, MySQL, JavaScript, Git).';
+        }
+
+        // 5. Projects & Impact (14 pts)
+        $validProj = 0;
+        $describedProj = 0;
+        foreach (($biodata['projects'] ?? []) as $proj) {
+            $title = trim((string) ($proj['title'] ?? ''));
+            $desc  = trim((string) ($proj['description'] ?? ''));
+            if ($title !== '') {
+                $validProj++;
+                if (mb_strlen($desc) >= 25) {
+                    $describedProj++;
+                }
+            }
+        }
+        if ($validProj >= 1 && $describedProj >= 1) {
+            $score += 14;
+            $strengths[] = 'Projects include clear descriptions of what you built.';
+        } elseif ($validProj >= 1) {
+            $score += 7;
+            $recommendations[] = 'Add a 1-2 line description explaining the impact/features of your project(s).';
+        } else {
+            $recommendations[] = 'Add at least one academic or personal project with its tech stack.';
+        }
+
+        // 6. Photograph & Profile Polish (18 pts)
+        if ($photoPath !== '') {
+            $score += 8;
+            $strengths[] = 'Profile photograph attached.';
+        } else {
+            $recommendations[] = 'Upload a formal photograph (JPG/PNG/WEBP) for a complete bio-data.';
+        }
+
+        if ($achRaw !== '') {
+            $score += 5;
+            $strengths[] = 'Achievements & certifications highlighted.';
+        } else {
+            $recommendations[] = 'Add Achievements, awards, or certifications to stand out.';
+        }
+
+        if ($hobbies !== '' || $languages !== '' || $portfolio !== '' || $otherInfo !== '') {
+            $score += 5;
+        } else {
+            $recommendations[] = 'Include Hobbies, Languages Known, or Portfolio URL for a well-rounded profile.';
+        }
+
+        $score = max(0, min(100, $score));
+
+        if ($score >= 85) {
+            $verdict = 'Excellent Bio-data';
+            $tier    = 'excellent';
+            $summary = 'Your bio-data is thorough, well-structured, and ready to print or download as PDF.';
+        } elseif ($score >= 65) {
+            $verdict = 'Good Bio-data';
+            $tier    = 'good';
+            $summary = 'Your bio-data covers core sections well. A few refinements will make it stand out even more.';
+        } elseif ($score >= 40) {
+            $verdict = 'More Data Required';
+            $tier    = 'warning';
+            $summary = 'Several important sections are missing or too brief. Add more details before sharing.';
+        } else {
+            $verdict = 'Poor / Incomplete Bio-data';
+            $tier    = 'bad';
+            $summary = 'Critical information is missing. Complete your personal, education, skills, and project details.';
+        }
+
+        return [
+            'score'           => $score,
+            'verdict'         => $verdict,
+            'tier'            => $tier,
+            'summary'         => $summary,
+            'strengths'       => $strengths,
+            'recommendations' => $recommendations,
+        ];
+    }
+}
+
 if (!function_exists('format_display_date')) {
     function format_display_date(?string $dateStr, string $format = 'd M Y'): string
     {

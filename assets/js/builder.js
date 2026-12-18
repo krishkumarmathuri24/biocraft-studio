@@ -134,45 +134,92 @@ $(function () {
   }
 
   function updateCompletenessMeter(state) {
-    const hasEducation = state.education.some((e) => e.degree !== '' && e.institution !== '');
-    const hasProject = state.projects.some((p) => p.title !== '');
     const phoneDigits = state.phone.replace(/\D+/g, '');
     const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(state.contact_email);
+    const skillsCount = state.skills
+      .split(',')
+      .map((s) => s.trim())
+      .filter((s) => s.length > 0).length;
 
-    const checks = [
-      { label: 'Full Name', weight: 8, done: state.full_name !== '' },
-      { label: 'Date of Birth', weight: 6, done: state.dob !== '' },
-      { label: 'Gender', weight: 4, done: state.gender !== '' },
-      { label: 'Phone', weight: 8, done: /^\d{10}$/.test(phoneDigits) },
-      { label: 'Email', weight: 8, done: emailValid },
-      { label: 'Address', weight: 6, done: state.address !== '' },
-      { label: 'Objective', weight: 10, done: state.objective !== '' },
-      { label: 'Photo', weight: 10, done: state.photo !== '' },
-      { label: 'Education', weight: 15, done: hasEducation },
-      { label: 'Skills', weight: 10, done: state.skills !== '' },
-      { label: 'Hobbies', weight: 5, done: state.hobbies !== '' },
-      { label: 'Projects', weight: 6, done: hasProject },
-      { label: 'Achievements', weight: 4, done: state.achievements !== '' }
-    ];
+    const validEdu = state.education.filter((e) => e.degree !== '' && e.institution !== '');
+    const hasEduScores = validEdu.length > 0 && validEdu.every((e) => e.score !== '');
+    const validProj = state.projects.filter((p) => p.title !== '');
+    const describedProj = validProj.filter((p) => p.description.length >= 25);
 
     let total = 0;
-    const missing = [];
-    checks.forEach((c) => {
-      if (c.done) {
-        total += c.weight;
-      } else {
-        missing.push(c.label);
-      }
-    });
-    total = Math.min(100, total);
+    const suggestions = [];
 
+    if (state.full_name.length >= 2) total += 6;
+    else suggestions.push('Add your full name');
+
+    if (/^\d{10}$/.test(phoneDigits) && emailValid) total += 10;
+    else suggestions.push('Valid 10-digit phone & email required');
+
+    if (state.dob !== '' && state.gender !== '' && state.address !== '') total += 6;
+    else suggestions.push('Complete DOB, Gender & Address');
+
+    if (state.objective.length >= 60) total += 14;
+    else if (state.objective.length > 0) {
+      total += 7;
+      suggestions.push('Expand Career Objective (60+ chars)');
+    } else suggestions.push('Add a Career Objective');
+
+    if (validEdu.length >= 2 && hasEduScores) total += 18;
+    else if (validEdu.length >= 1) {
+      total += 12;
+      suggestions.push(hasEduScores ? 'Add 12th/10th education rows' : 'Add CGPA/% score to education');
+    } else suggestions.push('Add an Education qualification');
+
+    if (skillsCount >= 4) total += 14;
+    else if (skillsCount >= 1) {
+      total += 7;
+      suggestions.push(`Add ${4 - skillsCount}+ more technical skills`);
+    } else suggestions.push('Add Technical Skills');
+
+    if (validProj.length >= 1 && describedProj.length >= 1) total += 14;
+    else if (validProj.length >= 1) {
+      total += 7;
+      suggestions.push('Add a project description (25+ chars)');
+    } else suggestions.push('Add a Project');
+
+    if (state.photo !== '') total += 8;
+    else suggestions.push('Upload a photograph');
+
+    if (state.achievements !== '') total += 5;
+    else suggestions.push('Add Achievements');
+
+    if (state.hobbies !== '' || state.languages_known !== '' || state.portfolio_url !== '' || state.other_info !== '') {
+      total += 5;
+    } else {
+      suggestions.push('Add Hobbies/Languages/Portfolio');
+    }
+
+    total = Math.min(100, total);
     $('#completenessPercentText').text(`${total}%`);
     $('#completenessFill').css('width', `${total}%`);
 
-    if (missing.length === 0) {
-      $('#completenessTip').text('100% Complete — Your bio-data is ready to print or export as PDF!');
+    let verdict = 'Poor / Incomplete';
+    let tierClass = 'verdict-bad';
+    if (total >= 85) {
+      verdict = 'Excellent Bio-data';
+      tierClass = 'verdict-excellent';
+    } else if (total >= 65) {
+      verdict = 'Good Bio-data';
+      tierClass = 'verdict-good';
+    } else if (total >= 40) {
+      verdict = 'More Data Required';
+      tierClass = 'verdict-warning';
+    }
+
+    $('#liveQualityBadge')
+      .removeClass('verdict-excellent verdict-good verdict-warning verdict-bad')
+      .addClass(tierClass)
+      .text(verdict);
+
+    if (suggestions.length === 0) {
+      $('#completenessTip').text('100% Quality Score — Ready to Preview, Print, or Download PDF!');
     } else {
-      $('#completenessTip').text(`Missing: ${missing.slice(0, 4).join(', ')}${missing.length > 4 ? ' +' + (missing.length - 4) + ' more' : ''}`);
+      $('#completenessTip').text(`Next to improve: ${suggestions.slice(0, 3).join(' • ')}`);
     }
   }
 

@@ -51,6 +51,7 @@ $user         = $bundle['user'];
 $biodata      = $bundle['biodata'];
 $styles       = $bundle['styles'];
 $completeness = calculate_biodata_completeness($biodata);
+$analysis     = analyze_biodata_quality($biodata);
 $templates    = allowed_templates();
 
 $stmtCount = $pdo->query('SELECT COUNT(*) AS total_users FROM users');
@@ -122,19 +123,24 @@ $strengthLabel = $pct >= 85 ? 'Strong & Ready' : ($pct >= 50 ? 'Good Progress' :
 
     <section class="dashboard-main-grid">
       <div class="panel-card">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;">
-          <h2 style="margin:0;">Bio-data Completeness &amp; Strength</h2>
-          <span style="font-weight:700;color:#4f46e5;font-size:1.05rem;">
-            <?php echo $pct; ?>% &bull; <?php echo e($strengthLabel); ?>
-          </span>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;flex-wrap:wrap;">
+          <h2 style="margin:0;">Bio-data Completeness &amp; Quality</h2>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="verdict-badge verdict-<?php echo e($analysis['tier']); ?>">
+              <?php echo e($analysis['verdict']); ?>
+            </span>
+            <span style="font-weight:700;color:#4f46e5;font-size:1.05rem;">
+              <?php echo (int) $analysis['score']; ?>/100
+            </span>
+          </div>
         </div>
 
-        <div class="progress-track" role="progressbar" aria-valuenow="<?php echo $pct; ?>" aria-valuemin="0" aria-valuemax="100">
-          <div class="progress-fill" style="width: <?php echo $pct; ?>%;"></div>
+        <div class="progress-track" role="progressbar" aria-valuenow="<?php echo (int) $analysis['score']; ?>" aria-valuemin="0" aria-valuemax="100">
+          <div class="progress-fill" style="width: <?php echo (int) $analysis['score']; ?>%;"></div>
         </div>
 
         <p style="margin:12px 0 0;font-size:0.86rem;color:#475569;">
-          Complete all 13 profile signals below for a thorough, recruiter-ready academic or professional bio-data.
+          <?php echo e($analysis['summary']); ?> (Completeness: <strong><?php echo $pct; ?>%</strong>)
         </p>
 
         <div class="checklist-grid">

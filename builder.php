@@ -400,12 +400,15 @@ $completeness  = calculate_biodata_completeness($biodata);
       </div>
     </section>
 
-    <!-- RIGHT PANEL: Real-Time Completeness & Live Preview -->
+    <!-- RIGHT PANEL: Real-Time Completeness, Quality Verdict & Live Preview -->
     <section class="studio-right" aria-label="Real-Time Bio-data Preview">
       <div class="completeness-card">
         <div class="completeness-row">
-          <span>Bio-data Completeness Meter</span>
-          <span id="completenessPercentText" style="color:#4f46e5;"><?php echo (int) $completeness['percentage']; ?>%</span>
+          <span>Bio-data Quality &amp; Completeness</span>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span id="liveQualityBadge" class="verdict-badge verdict-warning" style="padding:2px 9px;font-size:0.74rem;">Analyzing...</span>
+            <span id="completenessPercentText" style="color:#4f46e5;"><?php echo (int) $completeness['percentage']; ?>%</span>
+          </div>
         </div>
         <div class="progress-track">
           <div id="completenessFill" class="progress-fill" style="width: <?php echo (int) $completeness['percentage']; ?>%;"></div>
